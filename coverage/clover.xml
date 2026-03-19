@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<coverage generated="1773936257619" clover="3.2.0">
+  <project timestamp="1773936257619" name="All files">
+    <metrics statements="58" coveredstatements="58" conditionals="18" coveredconditionals="18" methods="6" coveredmethods="6" elements="82" coveredelements="82" complexity="0" loc="58" ncloc="58" packages="1" files="1" classes="1"/>
+    <file name="reconciler.js" path="/Users/prakharnagore/Desktop/Vibe Coding/assessment/src/reconciler.js">
+      <metrics statements="58" coveredstatements="58" conditionals="18" coveredconditionals="18" methods="6" coveredmethods="6"/>
+      <line num="3" count="1" type="stmt"/>
+      <line num="4" count="1" type="stmt"/>
+      <line num="5" count="1" type="stmt"/>
+      <line num="13" count="22" type="stmt"/>
+      <line num="14" count="22" type="stmt"/>
+      <line num="15" count="20" type="stmt"/>
+      <line num="17" count="22" type="stmt"/>
+      <line num="26" count="22" type="stmt"/>
+      <line num="27" count="22" type="stmt"/>
+      <line num="28" count="25" type="stmt"/>
+      <line num="29" count="25" type="cond" truecount="2" falsecount="0"/>
+      <line num="30" count="25" type="stmt"/>
+      <line num="32" count="22" type="stmt"/>
+      <line num="42" count="22" type="stmt"/>
+      <line num="43" count="22" type="stmt"/>
+      <line num="45" count="22" type="stmt"/>
+      <line num="46" count="22" type="stmt"/>
+      <line num="52" count="22" type="stmt"/>
+      <line num="57" count="22" type="stmt"/>
+      <line num="60" count="22" type="stmt"/>
+      <line num="61" count="20" type="stmt"/>
+      <line num="62" count="20" type="stmt"/>
+      <line num="63" count="20" type="stmt"/>
+      <line num="65" count="20" type="cond" truecount="2" falsecount="0"/>
+      <line num="66" count="2" type="stmt"/>
+      <line num="67" count="2" type="stmt"/>
+      <line num="70" count="18" type="stmt"/>
+      <line num="73" count="18" type="cond" truecount="2" falsecount="0"/>
+      <line num="74" count="2" type="stmt"/>
+      <line num="79" count="2" type="stmt"/>
+      <line num="82" count="16" type="stmt"/>
+      <line num="83" count="16" type="stmt"/>
+      <line num="84" count="16" type="stmt"/>
+      <line num="87" count="16" type="cond" truecount="2" falsecount="0"/>
+      <line num="88" count="1" type="stmt"/>
+      <line num="93" count="1" type="stmt"/>
+      <line num="97" count="15" type="cond" truecount="2" falsecount="0"/>
+      <line num="98" count="3" type="stmt"/>
+      <line num="103" count="3" type="stmt"/>
+      <line num="107" count="12" type="stmt"/>
+      <line num="108" count="12" type="cond" truecount="4" falsecount="0"/>
+      <line num="109" count="4" type="stmt"/>
+      <line num="115" count="4" type="stmt"/>
+      <line num="119" count="8" type="stmt"/>
+      <line num="123" count="22" type="stmt"/>
+      <line num="124" count="22" type="cond" truecount="2" falsecount="0"/>
+      <line num="125" count="4" type="stmt"/>
+      <line num="126" count="4" type="stmt"/>
+      <line num="127" count="4" type="cond" truecount="2" falsecount="0"/>
+      <line num="129" count="1" type="stmt"/>
+      <line num="135" count="3" type="stmt"/>
+      <line num="141" count="22" type="stmt"/>
+      <line num="142" count="22" type="stmt"/>
+      <line num="143" count="25" type="stmt"/>
+      <line num="145" count="22" type="stmt"/>
+      <line num="150" count="22" type="stmt"/>
+      <line num="162" count="22" type="stmt"/>
+      <line num="165" count="1" type="stmt"/>
+    </file>
+  </project>
+</coverage>

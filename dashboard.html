@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Payments Reconciliation Dashboard</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #0f1117;
+    --surface:   #1a1d27;
+    --border:    #2a2d3e;
+    --text:      #e2e8f0;
+    --muted:     #8892a4;
+    --green:     #22c55e;
+    --yellow:    #eab308;
+    --blue:      #3b82f6;
+    --orange:    #f97316;
+    --red:       #ef4444;
+    --purple:    #a855f7;
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  h2 { font-size: 1rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 16px; }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  header .badge {
+    background: var(--purple);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* Upload zone */
+  .upload-zone {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 28px;
+  }
+  .upload-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 16px;
+    align-items: end;
+  }
+  .file-input-wrap label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .file-input-wrap input[type="file"] {
+    display: none;
+  }
+  .file-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 10px 16px;
+    background: var(--bg);
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .file-btn:hover { border-color: var(--purple); color: var(--text); }
+  .file-btn.loaded { border-color: var(--green); color: var(--green); border-style: solid; }
+  .run-btn {
+    padding: 10px 28px;
+    background: var(--purple);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    white-space: nowrap;
+    height: 40px;
+  }
+  .run-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .run-btn:not(:disabled):hover { opacity: 0.85; }
+
+  /* Summary cards */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 16px;
+  }
+  .card .label { font-size: 0.72rem; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+  .card .value { font-size: 2rem; font-weight: 700; line-height: 1; }
+  .card.green  .value { color: var(--green); }
+  .card.yellow .value { color: var(--yellow); }
+  .card.red    .value { color: var(--red); }
+  .card.blue   .value { color: var(--blue); }
+  .card.orange .value { color: var(--orange); }
+
+  /* Amount row */
+  .amount-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .amount-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .amount-card .label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+  .amount-card .value { font-size: 1.25rem; font-weight: 700; }
+
+  /* Issues table */
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 28px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+  th {
+    text-align: left;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+  .tag-gap1 { background: rgba(234,179,8,0.15);  color: var(--yellow); }
+  .tag-gap2 { background: rgba(59,130,246,0.15); color: var(--blue);   }
+  .tag-gap3 { background: rgba(249,115,22,0.15); color: var(--orange); }
+  .tag-gap4 { background: rgba(239,68,68,0.15);  color: var(--red);    }
+
+  .mono { font-family: 'Courier New', monospace; font-size: 0.8rem; color: var(--muted); }
+  .amount-neg { color: var(--red); }
+  .amount-warn { color: var(--yellow); }
+
+  /* Empty state */
+  .empty {
+    text-align: center;
+    padding: 64px 0;
+    color: var(--muted);
+  }
+  .empty svg { margin-bottom: 16px; opacity: 0.3; }
+  .empty p { font-size: 1rem; margin-bottom: 4px; }
+  .empty small { font-size: 0.8rem; }
+
+  /* Bar chart */
+  .bar-chart { display: flex; gap: 8px; align-items: flex-end; height: 80px; margin-bottom: 16px; }
+  .bar-col { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
+  .bar { width: 100%; border-radius: 4px 4px 0 0; min-height: 4px; transition: height 0.3s; }
+  .bar-label { font-size: 0.68rem; color: var(--muted); text-align: center; }
+  .bar-val { font-size: 0.75rem; font-weight: 600; }
+
+  @media (max-width: 640px) {
+    .upload-row { grid-template-columns: 1fr; }
+    .amount-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Payments Reconciliation</h1>
+  <span class="badge">March 2025</span>
+</header>
+
+<!-- Upload -->
+<div class="upload-zone">
+  <h2>Upload Files</h2>
+  <div class="upload-row">
+    <div class="file-input-wrap">
+      <label>Transactions CSV</label>
+      <div class="file-btn" id="txnBtn" onclick="document.getElementById('txnFile').click()">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+        <span id="txnLabel">Choose transactions.csv</span>
+      </div>
+      <input type="file" id="txnFile" accept=".csv" onchange="onFileLoad('txn', this)" />
+    </div>
+    <div class="file-input-wrap">
+      <label>Settlements CSV</label>
+      <div class="file-btn" id="setBtn" onclick="document.getElementById('setFile').click()">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+        <span id="setLabel">Choose settlements.csv</span>
+      </div>
+      <input type="file" id="setFile" accept=".csv" onchange="onFileLoad('set', this)" />
+    </div>
+    <button class="run-btn" id="runBtn" disabled onclick="runReconciliation()">Run Reconciliation</button>
+  </div>
+</div>
+
+<!-- Results -->
+<div id="results">
+  <div class="empty">
+    <svg width="48" height="48" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+    <p>No data yet</p>
+    <small>Upload both CSV files and click Run Reconciliation</small>
+  </div>
+</div>
+
+<script>
+// ─── State ────────────────────────────────────────────────────────────────────
+const state = { txn: null, set: null };
+
+// ─── CSV Parser ───────────────────────────────────────────────────────────────
+function parseCSV(text) {
+  const lines = text.trim().split(/\r?\n/);
+  const headers = splitCSVLine(lines[0]);
+  return lines.slice(1).filter(l => l.trim()).map(line => {
+    const values = splitCSVLine(line);
+    const row = {};
+    headers.forEach((h, i) => { row[h.trim()] = (values[i] || '').trim(); });
+    return row;
+  });
+}
+
+function splitCSVLine(line) {
+  const result = [];
+  let cur = '', inQuote = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === '"') { inQuote = !inQuote; }
+    else if (c === ',' && !inQuote) { result.push(cur); cur = ''; }
+    else { cur += c; }
+  }
+  result.push(cur);
+  return result;
+}
+
+// ─── File loading ─────────────────────────────────────────────────────────────
+function onFileLoad(type, input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    state[type] = parseCSV(e.target.result);
+    const label = type === 'txn' ? 'txnLabel' : 'setLabel';
+    const btn   = type === 'txn' ? 'txnBtn'   : 'setBtn';
+    document.getElementById(label).textContent = file.name + ` (${state[type].length} rows)`;
+    document.getElementById(btn).classList.add('loaded');
+    document.getElementById('runBtn').disabled = !(state.txn && state.set);
+  };
+  reader.readAsText(file);
+}
+
+// ─── Reconciler (mirrors src/reconciler.js) ────────────────────────────────
+const MONTH_END = new Date('2025-03-31T23:59:59.999Z');
+const ROUNDING_THRESHOLD = 1;
+
+function reconcile(transactions, settlements) {
+  const txnIndex = new Map();
+  for (const t of transactions) txnIndex.set(t.transaction_id, t);
+
+  const setIndex = new Map();
+  for (const s of settlements) {
+    const ref = s.transaction_ref;
+    if (!setIndex.has(ref)) setIndex.set(ref, []);
+    setIndex.get(ref).push(s);
+  }
+
+  const matched = [], issues = { nextMonthSettlement: [], roundingDifference: [], duplicateSettlement: [], orphanRefund: [] };
+  const unmatched = { transactions: [], settlements: [] };
+  const handledRefs = new Set();
+
+  for (const txn of transactions) {
+    const id = txn.transaction_id;
+    const txnAmount = parseFloat(txn.amount);
+    const group = setIndex.get(id);
+
+    if (!group) { unmatched.transactions.push({ transaction: txn }); continue; }
+    handledRefs.add(id);
+
+    if (group.length > 1) {
+      issues.duplicateSettlement.push({ transaction: txn, settlements: group, description: `${group.length} settlement entries for ${id}` });
+      continue;
+    }
+
+    const s = group[0];
+    const setAmount = parseFloat(s.amount);
+    const setDate = new Date(s.settlement_date);
+
+    if (setAmount < 0) {
+      issues.orphanRefund.push({ settlement: s, transaction: txn, description: `Negative settlement for ${id}` });
+      continue;
+    }
+    if (setDate > MONTH_END) {
+      issues.nextMonthSettlement.push({ transaction: txn, settlement: s, description: `Settled on ${s.settlement_date}` });
+      continue;
+    }
+    const delta = Math.abs(txnAmount - setAmount);
+    if (delta > 0 && delta < ROUNDING_THRESHOLD) {
+      issues.roundingDifference.push({ transaction: txn, settlement: s, delta, description: `Delta ₹${delta.toFixed(2)}` });
+      continue;
+    }
+    matched.push({ transaction: txn, settlement: s });
+  }
+
+  for (const [ref, group] of setIndex.entries()) {
+    if (handledRefs.has(ref)) continue;
+    for (const s of group) {
+      const amt = parseFloat(s.amount);
+      if (amt < 0) issues.orphanRefund.push({ settlement: s, transaction: null, description: `Refund, no transaction (ref: ${ref})` });
+      else unmatched.settlements.push({ settlement: s });
+    }
+  }
+
+  const roundingDelta = issues.roundingDifference.reduce((s, i) => s + i.delta, 0);
+  const totalAmountTransactions = transactions.reduce((s, t) => s + parseFloat(t.amount), 0);
+  const totalAmountSettlements  = settlements.reduce((s, t) => s + parseFloat(t.amount), 0);
+  const totalIssues = issues.nextMonthSettlement.length + issues.roundingDifference.length + issues.duplicateSettlement.length + issues.orphanRefund.length;
+
+  return {
+    matched, issues, unmatched,
+    summary: {
+      totalTransactions: transactions.length, totalSettlements: settlements.length,
+      matched: matched.length,
+      unmatchedTransactions: unmatched.transactions.length,
+      unmatchedSettlements: unmatched.settlements.length,
+      totalIssues,
+      totalAmountTransactions: +totalAmountTransactions.toFixed(2),
+      totalAmountSettlements:  +totalAmountSettlements.toFixed(2),
+      roundingDelta: +roundingDelta.toFixed(2),
+    }
+  };
+}
+
+// ─── Formatting helpers ───────────────────────────────────────────────────────
+function fmt(amount) {
+  return '₹' + Number(amount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+// ─── Render ───────────────────────────────────────────────────────────────────
+function runReconciliation() {
+  const result = reconcile(state.txn, state.set);
+  renderDashboard(result);
+}
+
+function renderDashboard(result) {
+  const { summary, issues, unmatched } = result;
+  const el = document.getElementById('results');
+
+  // Bar chart data
+  const barData = [
+    { label: 'Matched',     val: summary.matched,               color: 'var(--green)'  },
+    { label: 'Next Month',  val: issues.nextMonthSettlement.length, color: 'var(--yellow)' },
+    { label: 'Rounding',    val: issues.roundingDifference.length,  color: 'var(--blue)'   },
+    { label: 'Duplicate',   val: issues.duplicateSettlement.length,  color: 'var(--orange)' },
+    { label: 'Orphan Ref.', val: issues.orphanRefund.length,         color: 'var(--red)'    },
+    { label: 'Unmatched',   val: summary.unmatchedTransactions + summary.unmatchedSettlements, color: 'var(--muted)' },
+  ];
+  const maxVal = Math.max(...barData.map(b => b.val), 1);
+
+  const barsHTML = barData.map(b => `
+    <div class="bar-col">
+      <div class="bar-val" style="color:${b.color}">${b.val}</div>
+      <div class="bar" style="background:${b.color};height:${Math.max(4, (b.val / maxVal) * 64)}px"></div>
+      <div class="bar-label">${b.label}</div>
+    </div>
+  `).join('');
+
+  // All issues flat list
+  const allIssues = [
+    ...issues.nextMonthSettlement.map(i => ({
+      tag: '<span class="tag tag-gap1">GAP-1 Next Month</span>',
+      id: i.transaction.transaction_id,
+      name: i.transaction.customer_name,
+      desc: `Txn: ${i.transaction.transaction_date} → Settled: ${i.settlement.settlement_date}`,
+      amount: `<span>${fmt(i.transaction.amount)}</span>`,
+    })),
+    ...issues.roundingDifference.map(i => ({
+      tag: '<span class="tag tag-gap2">GAP-2 Rounding</span>',
+      id: i.transaction.transaction_id,
+      name: i.transaction.customer_name,
+      desc: `Txn: ${fmt(i.transaction.amount)} vs Settled: ${fmt(i.settlement.amount)}`,
+      amount: `<span class="amount-warn">Δ${fmt(i.delta)}</span>`,
+    })),
+    ...issues.duplicateSettlement.map(i => ({
+      tag: '<span class="tag tag-gap3">GAP-3 Duplicate</span>',
+      id: i.transaction.transaction_id,
+      name: i.transaction.customer_name,
+      desc: i.settlements.map(s => s.settlement_id).join(' + '),
+      amount: `<span>${fmt(i.transaction.amount)} × ${i.settlements.length}</span>`,
+    })),
+    ...issues.orphanRefund.map(i => ({
+      tag: '<span class="tag tag-gap4">GAP-4 Orphan Refund</span>',
+      id: i.settlement.settlement_id,
+      name: i.transaction ? i.transaction.customer_name : '—',
+      desc: `Ref: ${i.settlement.transaction_ref}${i.transaction ? '' : ' (no matching txn)'}`,
+      amount: `<span class="amount-neg">${fmt(i.settlement.amount)}</span>`,
+    })),
+  ];
+
+  const issueRowsHTML = allIssues.length === 0
+    ? `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:32px">No issues found — clean reconciliation!</td></tr>`
+    : allIssues.map(r => `
+        <tr>
+          <td>${r.tag}</td>
+          <td class="mono">${r.id}</td>
+          <td>${r.name}</td>
+          <td style="color:var(--muted);font-size:0.8rem">${r.desc}</td>
+          <td style="text-align:right;font-weight:600">${r.amount}</td>
+        </tr>
+      `).join('');
+
+  el.innerHTML = `
+    <!-- Summary cards -->
+    <div class="cards">
+      <div class="card">
+        <div class="label">Transactions</div>
+        <div class="value">${summary.totalTransactions}</div>
+      </div>
+      <div class="card">
+        <div class="label">Settlements</div>
+        <div class="value">${summary.totalSettlements}</div>
+      </div>
+      <div class="card green">
+        <div class="label">Matched</div>
+        <div class="value">${summary.matched}</div>
+      </div>
+      <div class="card ${summary.unmatchedTransactions > 0 ? 'yellow' : ''}">
+        <div class="label">Unmatched Txns</div>
+        <div class="value">${summary.unmatchedTransactions}</div>
+      </div>
+      <div class="card ${summary.unmatchedSettlements > 0 ? 'yellow' : ''}">
+        <div class="label">Unmatched Sets</div>
+        <div class="value">${summary.unmatchedSettlements}</div>
+      </div>
+      <div class="card ${summary.totalIssues > 0 ? 'red' : 'green'}">
+        <div class="label">Issues Found</div>
+        <div class="value">${summary.totalIssues}</div>
+      </div>
+    </div>
+
+    <!-- Amount summary -->
+    <div class="amount-row">
+      <div class="amount-card">
+        <div class="label">Total Transaction Amount</div>
+        <div class="value">${fmt(summary.totalAmountTransactions)}</div>
+      </div>
+      <div class="amount-card">
+        <div class="label">Total Settlement Amount</div>
+        <div class="value">${fmt(summary.totalAmountSettlements)}</div>
+      </div>
+      <div class="amount-card">
+        <div class="label">Aggregate Rounding Gap</div>
+        <div class="value ${summary.roundingDelta > 0 ? 'amount-warn' : ''}">${fmt(summary.roundingDelta)}</div>
+      </div>
+    </div>
+
+    <!-- Bar chart -->
+    <div class="section">
+      <h2>Visual Breakdown</h2>
+      <div class="bar-chart">${barsHTML}</div>
+    </div>
+
+    <!-- Issues table -->
+    <div class="section">
+      <h2>Issues Detail (${allIssues.length} total)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Description</th>
+            <th style="text-align:right">Amount</th>
+          </tr>
+        </thead>
+        <tbody>${issueRowsHTML}</tbody>
+      </table>
+    </div>
+  `;
+}
+</script>
+</body>
+</html>

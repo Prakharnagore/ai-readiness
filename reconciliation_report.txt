@@ -1,0 +1,38 @@
+============================================================
+  PAYMENTS RECONCILIATION REPORT
+  Period : March 2025   |   Run date: 2026-03-19
+============================================================
+
+SUMMARY
+------------------------------------------------------------
+  Total Transactions      : 30
+  Total Settlements       : 32
+  Matched                 : 26
+  Unmatched Transactions  : 0
+  Unmatched Settlements   : 0
+  Issues Found            : 5
+
+  Total Txn Amount        : ₹3,33,250.00
+  Total Settlement Amount : ₹3,37,749.20
+  Aggregate Rounding Gap  : ₹0.80
+
+ISSUE BREAKDOWN
+------------------------------------------------------------
+
+[GAP-1] NEXT-MONTH SETTLEMENT (1 record(s))
+  TXN-027 | Ravi Kumar | ₹12,000.00 | Txn: 2025-03-31 | Settled: 2025-04-01
+
+[GAP-2] ROUNDING DIFFERENCE (2 record(s))
+  TXN-028 | Meera Shah | Txn: ₹5,000.00 | Settled: ₹4,999.50 | Delta: ₹0.50
+  TXN-029 | Suresh Nair | Txn: ₹8,750.00 | Settled: ₹8,749.70 | Delta: ₹0.30
+  Aggregate rounding delta: ₹0.80
+
+[GAP-3] DUPLICATE SETTLEMENT (1 transaction(s))
+  TXN-030 | Deepa Iyer | ₹8,000.00 | Settlements: SET-030A + SET-030B
+
+[GAP-4] ORPHAN REFUND (1 record(s))
+  SET-999 | Ref: TXN-999 | ₹-3,500.00 | NO MATCHING TRANSACTION
+
+============================================================
+  RESULT: 5 ISSUE(S) FOUND — review required
+============================================================
